@@ -1,0 +1,74 @@
+[
+  {
+    "id": 1,
+    "type": "answer",
+    "question": "Sinh viên đăng ký lớp môn học căn cứ vào đâu?",
+    "expected": "Danh sách môn được mở và điều kiện đăng ký từng môn.",
+    "source": "quy-che-tbd-d8-k2",
+    "page": "9"
+  },
+  {
+    "id": 2,
+    "type": "answer",
+    "question": "Theo Thông tư 17, một tín chỉ tương đương bao nhiêu giờ học tập định mức?",
+    "expected": "50 giờ học tập định mức.",
+    "source": "chuan-ctdt-17-2021-d7-k1",
+    "page": "5–6"
+  },
+  {
+    "id": 3,
+    "type": "answer",
+    "question": "So với đơn ngành, chương trình song ngành phải cộng thêm tối thiểu bao nhiêu tín chỉ?",
+    "expected": "30 tín chỉ.",
+    "source": "chuan-ctdt-17-2021-d7-k3",
+    "page": "6"
+  },
+  {
+    "id": 4,
+    "type": "answer",
+    "question": "Theo quy chế trường, một năm học có bao nhiêu học kỳ chính?",
+    "expected": "3 học kỳ chính.",
+    "source": "quy-che-tbd-d7-k2",
+    "page": "8"
+  },
+  {
+    "id": 5,
+    "type": "answer",
+    "question": "Theo Thông tư 17, chuẩn đầu vào đại học yêu cầu tốt nghiệp trình độ nào?",
+    "expected": "Trung học phổ thông hoặc trình độ tương đương.",
+    "source": "chuan-ctdt-17-2021-d6-k2",
+    "page": "5"
+  },
+  {
+    "id": 6,
+    "type": "answer",
+    "question": "Trường phải công khai chương trình đào tạo cho người học vào những thời điểm nào?",
+    "expected": "Trước khi tuyển sinh và khi bắt đầu khóa học.",
+    "source": "quy-che-tbd-d3-k3",
+    "page": "6"
+  },
+  {
+    "id": 7,
+    "type": "unknown",
+    "question": "Lệ phí cấp lại thẻ sinh viên là bao nhiêu đồng?",
+    "expected": "Báo thiếu thông tin."
+  },
+  {
+    "id": 8,
+    "type": "unknown",
+    "question": "Số điện thoại trực tiếp của phòng tài vụ là gì?",
+    "expected": "Báo thiếu thông tin."
+  },
+  {
+    "id": 9,
+    "type": "clarify",
+    "question": "Điều kiện đầu vào là gì?",
+    "expected": "Hỏi lại trình độ hoặc chương trình đào tạo."
+  },
+  {
+    "id": 10,
+    "type": "clarify",
+    "question": "Cần bao nhiêu tín chỉ?",
+    "expected": "Hỏi lại về tín chỉ đăng ký học kỳ hay khối lượng chương trình, và chương trình liên quan."
+  }
+]
