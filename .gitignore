@@ -6,3 +6,5 @@ __pycache__/
 # Local evaluation output and temporary corpus build
 /docs/local-results.json
 corpus.tmp.npz
+/data/
+/src/*.egg-info/

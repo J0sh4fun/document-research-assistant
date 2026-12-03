@@ -35,6 +35,17 @@ Lệnh hỏi dùng [corpus có sẵn](labs/2026-12-03/embeddings/corpus.npz). Đ
 .\.venv\Scripts\python labs/2026-12-03/embeddings/build.py
 ```
 
+## Thu thập nguồn Python Docs
+
+Chạy từ thư mục gốc với Python 3.11 trở lên. Lệnh đọc liên kết ZIP HTML tiếng Anh trên [trang tải Python 3.14](https://docs.python.org/3.14/download.html), kiểm tra toàn vẹn gói và đối chiếu phiên bản, tiêu đề, mã module của cả tám trang trước khi cập nhật manifest.
+
+```powershell
+.\.venv\Scripts\python -m pip install -e .
+.\.venv\Scripts\rag-project snapshot
+```
+
+Lệnh in đường dẫn `data/python-docs/snapshots/<snapshot-id>/manifest.json`. Để đọc ngoại tuyến, mở tệp HTML theo đường dẫn trong `modules`, tính từ thư mục chứa manifest. Trường `archive` trỏ tới gói ZIP gốc trong cùng thư mục. Mỗi snapshot có phiên bản và thời điểm tải riêng. Thư mục `data/` được Git bỏ qua.
+
 ## Đánh giá
 
 Bộ thử phát triển có 6 câu có đáp án, 2 câu ngoài phạm vi và 2 câu mơ hồ. Trong lượt chạy đã ghi nhận, cả 6 câu có đáp án đều tìm đúng đoạn ở hạng đầu và dẫn đúng trang. Sau khi bổ sung hai quy tắc hỏi lại về bậc đào tạo và phạm vi tín chỉ, kết quả tăng từ **8/10 lên 10/10 trên cùng bộ câu hỏi**. Những chủ đề hoặc cách diễn đạt khác cần được đánh giá riêng. [Bảng kết quả từng câu](docs/evaluation-report.md)
