@@ -1,0 +1,180 @@
+[
+  {
+    "id": 1,
+    "top3": [
+      "quy-che-tbd-d8-k2",
+      "quy-che-tbd-d8-k3",
+      "quy-che-tbd-d8-k1"
+    ],
+    "reply": {
+      "has_direct_answer": true,
+      "claims": [
+        {
+          "answer": "danh sách môn học được mở và điều kiện đăng ký của mỗi môn học",
+          "source_id": "S1",
+          "quote": "Sinh viên đăng ký lớp môn học căn cứ danh sách môn học được mở và điều kiện đăng ký của mỗi môn học , gồm: môn học mới, môn học chưa đạt (nếu có) và môn học cải thiện (nếu có)."
+        }
+      ]
+    },
+    "citations": [
+      "quy-che-tbd.pdf, Điều 8. Tổ chức đăng ký học tập, khoản 2, trang 9"
+    ]
+  },
+  {
+    "id": 2,
+    "top3": [
+      "chuan-ctdt-17-2021-d7-k1",
+      "chuan-ctdt-17-2021-d7-k2",
+      "chuan-ctdt-17-2021-d7-k3"
+    ],
+    "reply": {
+      "has_direct_answer": true,
+      "claims": [
+        {
+          "answer": "50 giờ học tập định mức của người học",
+          "source_id": "S1",
+          "quote": "1. Khối lượng học tập của chương trình đào tạo, của mỗi thành phần hoặc của mỗi học phần trong chương trình đào tạo được xác định bằng số tín chỉ. a) Một tín chỉ được tính tương đương 50 giờ học tập định mức của người học, bao gồm cả thời gian dự giờ giảng, giờ học có hướng dẫn, tự học, nghiên cứu, trải nghiệm và dự kiểm tra, đánh giá;"
+        }
+      ]
+    },
+    "citations": [
+      "chuan-ctdt-17-2021.pdf, Điều 7. Khối lượng học tập, khoản 1, trang 5–6"
+    ]
+  },
+  {
+    "id": 3,
+    "top3": [
+      "chuan-ctdt-17-2021-d7-k3",
+      "chuan-ctdt-17-2021-d7-k2",
+      "quy-che-tbd-d8-k3"
+    ],
+    "reply": {
+      "has_direct_answer": true,
+      "claims": [
+        {
+          "answer": "30 tín chỉ",
+          "source_id": "S1",
+          "quote": "Khối lượng học tập tối thiểu đối với các chương trình đào tạo song ngành phải cộng thêm 30 tín chỉ, đối với chương trình đào tạo ngành chính - ngành phụ phải cộng thêm 15 tín chỉ so với chương trình đào tạo đơn ngành tương ứng."
+        }
+      ]
+    },
+    "citations": [
+      "chuan-ctdt-17-2021.pdf, Điều 7. Khối lượng học tập, khoản 3, trang 6"
+    ]
+  },
+  {
+    "id": 4,
+    "top3": [
+      "quy-che-tbd-d7-k2",
+      "quy-che-tbd-d7-k3",
+      "quy-che-tbd-d3-k4"
+    ],
+    "reply": {
+      "has_direct_answer": true,
+      "claims": [
+        {
+          "answer": "Một năm học có 3 học kỳ chính.",
+          "source_id": "S1",
+          "quote": "2. Kế hoạch năm học thể hiện những mốc thời gian chính của các hoạt động đào tạo trong năm học cho tất cả hình thức, chương trình đào tạo, được công bố kịp thời tới các bên liên quan trước khi bắt đầu năm học. a) Mỗi năm học bao gồm 3 HK chính."
+        }
+      ]
+    },
+    "citations": [
+      "quy-che-tbd.pdf, Điều 7. Kế hoạch giảng dạy và học tập, khoản 2, trang 8"
+    ]
+  },
+  {
+    "id": 5,
+    "top3": [
+      "chuan-ctdt-17-2021-d6-k2",
+      "chuan-ctdt-17-2021-d6-k4",
+      "chuan-ctdt-17-2021-d6-k3"
+    ],
+    "reply": {
+      "has_direct_answer": true,
+      "claims": [
+        {
+          "answer": "tốt nghiệp trung học phổ thông hoặc trình độ tương đương",
+          "source_id": "S1",
+          "quote": "2. Chuẩn đầu vào của chương trình đào tạo đại học và chương trình đào tạo chuyên sâu đặc thù trình độ bậc 7: Người học phải tốt nghiệp trung học phổ thông hoặc trình độ tương đương."
+        }
+      ]
+    },
+    "citations": [
+      "chuan-ctdt-17-2021.pdf, Điều 6. Chuẩn đầu vào của chương trình đào tạo, khoản 2, trang 5"
+    ]
+  },
+  {
+    "id": 6,
+    "top3": [
+      "quy-che-tbd-d3-k3",
+      "quy-che-tbd-d3-k1",
+      "chuan-ctdt-17-2021-d6-k1"
+    ],
+    "reply": {
+      "has_direct_answer": true,
+      "claims": [
+        {
+          "answer": "Trường phải công khai chương trình đào tạo cho người học vào những thời điểm là trước khi tuyển sinh và khi bắt đầu khóa học.",
+          "source_id": "S1",
+          "quote": "3. Chương trình đào tạo được công khai đối với người học trước khi tuyển sinh và khi bắt đầu khóa học;"
+        }
+      ]
+    },
+    "citations": [
+      "quy-che-tbd.pdf, Điều 3. Chương trình đào tạo và thời gian học tập, khoản 3, trang 6"
+    ]
+  },
+  {
+    "id": 7,
+    "top3": [
+      "quy-che-tbd-d8-k3",
+      "quy-che-tbd-d3-k4",
+      "chuan-ctdt-17-2021-d7-k2"
+    ],
+    "reply": {
+      "has_direct_answer": false,
+      "claims": []
+    },
+    "citations": []
+  },
+  {
+    "id": 8,
+    "top3": [
+      "chuan-ctdt-17-2021-d7-k2",
+      "quy-che-tbd-d8-k3",
+      "chuan-ctdt-17-2021-d7-k3"
+    ],
+    "reply": {
+      "has_direct_answer": false,
+      "claims": []
+    },
+    "citations": []
+  },
+  {
+    "id": 9,
+    "top3": [
+      "chuan-ctdt-17-2021-d6-k1",
+      "chuan-ctdt-17-2021-d5-k4",
+      "chuan-ctdt-17-2021-d5-k1"
+    ],
+    "reply": {
+      "has_direct_answer": false,
+      "claims": []
+    },
+    "citations": []
+  },
+  {
+    "id": 10,
+    "top3": [
+      "chuan-ctdt-17-2021-d7-k3",
+      "chuan-ctdt-17-2021-d7-k1",
+      "quy-che-tbd-d8-k3"
+    ],
+    "reply": {
+      "has_direct_answer": false,
+      "claims": []
+    },
+    "citations": []
+  }
+]
