@@ -35,6 +35,27 @@ Lệnh hỏi dùng [corpus có sẵn](labs/2026-12-03/embeddings/corpus.npz). Đ
 .\.venv\Scripts\python labs/2026-12-03/embeddings/build.py
 ```
 
+## Thu thập nguồn Python Docs
+
+Chạy từ thư mục gốc với Python 3.11 trở lên. Lệnh đọc liên kết ZIP HTML tiếng Anh trên [trang tải Python 3.14](https://docs.python.org/3.14/download.html), kiểm tra toàn vẹn gói và đối chiếu phiên bản, tiêu đề, mã module của cả tám trang trước khi cập nhật manifest.
+
+```powershell
+.\.venv\Scripts\python -m pip install -e .
+.\.venv\Scripts\rag-project snapshot
+```
+
+Lệnh in đường dẫn `data/python-docs/snapshots/<snapshot-id>/manifest.json`. Để đọc ngoại tuyến, mở tệp HTML theo đường dẫn trong `modules`, tính từ thư mục chứa manifest. Trường `archive` trỏ tới gói ZIP gốc trong cùng thư mục. Mỗi snapshot có phiên bản và thời điểm tải riêng. Thư mục `data/` được Git bỏ qua.
+
+## Trích xuất mục Python Docs
+
+Sau khi cài gói bằng `pip install -e .`, truyền đường dẫn manifest mà lệnh `snapshot` đã in ra. Ví dụ với snapshot cục bộ đầu tiên:
+
+```powershell
+.\.venv\Scripts\rag-project extract data/python-docs/snapshots/3.14.10-20261203T160505294906Z/manifest.json
+```
+
+Lệnh đọc HTML ngoại tuyến và ghi `items.jsonl` cạnh manifest. Có thể chỉ định tệp đích bằng `--output`. Mỗi dòng chứa module, loại mục (`kind`), tên hoặc tiêu đề, chữ ký, nội dung, phiên bản Python, anchor gốc và URL. Kết quả xếp theo tên module rồi theo thứ tự xuất hiện trong trang. Mỗi phương thức có mô tả riêng. Các biến thể chữ ký dùng chung anchor nằm trên các dòng riêng trong trường `signature`. Lệnh báo số mục từng module sau khi kiểm tra xong cả tám trang.
+
 ## Đánh giá
 
 Bộ thử phát triển có 6 câu có đáp án, 2 câu ngoài phạm vi và 2 câu mơ hồ. Trong lượt chạy đã ghi nhận, cả 6 câu có đáp án đều tìm đúng đoạn ở hạng đầu và dẫn đúng trang. Sau khi bổ sung hai quy tắc hỏi lại về bậc đào tạo và phạm vi tín chỉ, kết quả tăng từ **8/10 lên 10/10 trên cùng bộ câu hỏi**. Những chủ đề hoặc cách diễn đạt khác cần được đánh giá riêng. [Bảng kết quả từng câu](docs/evaluation-report.md)
