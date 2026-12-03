@@ -1,0 +1,8 @@
+# Local Python environment and bytecode
+/.venv/
+__pycache__/
+*.pyc
+
+# Local evaluation output and temporary corpus build
+/docs/local-results.json
+corpus.tmp.npz
