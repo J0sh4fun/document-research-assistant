@@ -56,6 +56,20 @@ Sau khi cài gói bằng `pip install -e .`, truyền đường dẫn manifest m
 
 Lệnh đọc HTML ngoại tuyến và ghi `items.jsonl` cạnh manifest. Có thể chỉ định tệp đích bằng `--output`. Mỗi dòng chứa module, loại mục (`kind`), tên hoặc tiêu đề, chữ ký, nội dung, phiên bản Python, anchor gốc và URL. Kết quả xếp theo tên module rồi theo thứ tự xuất hiện trong trang. Mỗi phương thức có mô tả riêng. Các biến thể chữ ký dùng chung anchor nằm trên các dòng riêng trong trường `signature`. Lệnh báo số mục từng module sau khi kiểm tra xong cả tám trang.
 
+## Chia đoạn cho multilingual-e5-small
+
+Cài tokenizer và chạy trên JSONL của snapshot đã trích:
+
+```powershell
+.\.venv\Scripts\python -m pip install -e ".[chunk]"
+$snapshotId = "3.14.10-20261203T160505294906Z"
+.\.venv\Scripts\rag-project chunk "data/python-docs/snapshots/$snapshotId/items.jsonl" --output "data/python-docs/indexes/$snapshotId-e5/chunks.jsonl"
+```
+
+Mỗi dòng giữ `source_text` nguyên văn để trích dẫn. Các vị trí ký tự `source_start` và `source_end` đánh dấu khoảng từ đầu đến trước vị trí cuối trong nội dung mục. Ghép các đoạn theo `part` sẽ khôi phục nguyên văn, kể cả xuống dòng và thụt lề. ID gồm phiên bản, URL có anchor và số thứ tự đoạn tính từ 1.
+
+`embedding_text` là đầu vào E5 hoàn chỉnh, gồm tiền tố `passage: `, module, tên API hoặc tiêu đề, chữ ký nếu có và nội dung nguồn. `sha256` băm UTF-8 của chính trường này. Tokenizer đếm cả token đặc biệt với giới hạn 512 token. Lệnh dùng phiên bản tokenizer cố định và có thể chạy ngoại tuyến khi phiên bản đó đã có trong cache.
+
 ## Đánh giá
 
 Bộ thử phát triển có 6 câu có đáp án, 2 câu ngoài phạm vi và 2 câu mơ hồ. Trong lượt chạy đã ghi nhận, cả 6 câu có đáp án đều tìm đúng đoạn ở hạng đầu và dẫn đúng trang. Sau khi bổ sung hai quy tắc hỏi lại về bậc đào tạo và phạm vi tín chỉ, kết quả tăng từ **8/10 lên 10/10 trên cùng bộ câu hỏi**. Những chủ đề hoặc cách diễn đạt khác cần được đánh giá riêng. [Bảng kết quả từng câu](docs/evaluation-report.md)
