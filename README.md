@@ -35,26 +35,33 @@ Lệnh hỏi dùng [corpus có sẵn](labs/2026-12-03/embeddings/corpus.npz). Đ
 .\.venv\Scripts\python labs/2026-12-03/embeddings/build.py
 ```
 
-## Thu thập nguồn Python Docs
+## Tra cứu Python Docs bằng E5 và FAISS
 
-Chạy từ thư mục gốc với Python 3.11 trở lên. Lệnh đọc liên kết ZIP HTML tiếng Anh trên [trang tải Python 3.14](https://docs.python.org/3.14/download.html), kiểm tra toàn vẹn gói và đối chiếu phiên bản, tiêu đề, mã module của cả tám trang trước khi cập nhật manifest.
+Chạy các lệnh PowerShell sau từ thư mục gốc. Cài gói vào môi trường Python 3.11 trở lên, rồi tải snapshot HTML tiếng Anh của Python 3.14. Lệnh tải in đường dẫn manifest và kiểm tra đủ tám module trước khi lưu.
 
 ```powershell
-.\.venv\Scripts\python -m pip install -e .
+.\.venv\Scripts\python -m pip install -e ".[retrieval]"
 .\.venv\Scripts\rag-project snapshot
 ```
 
-Lệnh in đường dẫn `data/python-docs/snapshots/<snapshot-id>/manifest.json`. Để đọc ngoại tuyến, mở tệp HTML theo đường dẫn trong `modules`, tính từ thư mục chứa manifest. Trường `archive` trỏ tới gói ZIP gốc trong cùng thư mục. Mỗi snapshot có phiên bản và thời điểm tải riêng. Thư mục `data/` được Git bỏ qua.
-
-## Trích xuất mục Python Docs
-
-Sau khi cài gói bằng `pip install -e .`, truyền đường dẫn manifest mà lệnh `snapshot` đã in ra. Ví dụ với snapshot cục bộ đầu tiên:
+Dùng manifest vừa in hoặc chọn snapshot đã lưu. Ví dụ dưới đây dùng snapshot của báo cáo tuần 1. Chọn một đường dẫn đầu ra mới cho mỗi lần dựng. Khi phiên bản mô hình E5 đã có trong cache, một lệnh sẽ đọc HTML, trích mục, chia đoạn, mã hóa và lưu chỉ mục FAISS hoàn toàn ngoại tuyến. Trên máy mới, chạy lần đầu có mạng và bỏ `--offline` để tải mô hình.
 
 ```powershell
-.\.venv\Scripts\rag-project extract data/python-docs/snapshots/3.14.10-20261203T160505294906Z/manifest.json
+$manifest = "data/python-docs/snapshots/3.14.10-20261203T160505294906Z/manifest.json"
+$index = "data/python-docs/indexes/week1-audit"
+.\.venv\Scripts\rag-project build-index $manifest --output $index --offline
 ```
 
-Lệnh đọc HTML ngoại tuyến và ghi `items.jsonl` cạnh manifest. Có thể chỉ định tệp đích bằng `--output`. Mỗi dòng chứa module, loại mục (`kind`), tên hoặc tiêu đề, chữ ký, nội dung, phiên bản Python, anchor gốc và URL. Kết quả xếp theo tên module rồi theo thứ tự xuất hiện trong trang. Mỗi phương thức có mô tả riêng. Các biến thể chữ ký dùng chung anchor nằm trên các dòng riêng trong trường `signature`. Lệnh báo số mục từng module sau khi kiểm tra xong cả tám trang.
+Thư mục bản dựng chứa `items.jsonl`, `chunks.jsonl`, `index.faiss` và `metadata.json`. Lệnh `search` nạp lại bản dựng, in ba đoạn tiếng Anh cùng điểm và URL nguồn. Tùy chọn `--rank-of` báo thêm hạng đầu tiên của tên API trong toàn bộ chỉ mục.
+
+```powershell
+$env:PYTHONUTF8 = "1"
+.\.venv\Scripts\rag-project search $index "Làm sao sao chép tệp và cố giữ thời gian sửa đổi?" --offline --rank-of shutil.copy2
+.\.venv\Scripts\rag-project search $index "How do I copy a file and try to preserve its modification time?" --offline --rank-of shutil.copy2
+.\.venv\Scripts\python evaluation/audit_python_docs.py $manifest $index
+```
+
+Xem [báo cáo tuần 1](docs/python-docs-week-1.md) để đối chiếu nguồn, số liệu và giới hạn của lần kiểm tra.
 
 ## Đánh giá
 
