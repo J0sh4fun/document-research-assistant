@@ -20,6 +20,15 @@ def normalized(text):
     return " ".join(text.split())
 
 
+def option_list(tag):
+    return tag.name == "dl" and {"std", "option"}.issubset(tag.get("class", []))
+
+
+def labeled_paragraph(tag):
+    return (tag.name == "p" and tag.parent.name == "section" and tag.get("id")
+            and not tag["id"].startswith("index-"))
+
+
 def body(container, heading=None):
     """Render inline spans together, flushing prose at block boundaries."""
     blocks = []
@@ -37,7 +46,8 @@ def body(container, heading=None):
         if isinstance(node, NavigableString):
             inline.append(str(node))
             return
-        if node.name == "section" or (node.name == "dl" and "py" in node.get("class", [])):
+        if (node.name == "section" or option_list(node) or labeled_paragraph(node)
+                or (node.name == "dl" and "py" in node.get("class", []))):
             return
         if node.name == "pre":
             flush()
@@ -59,7 +69,17 @@ def body(container, heading=None):
 
 
 def entries(main):
-    for tag in main.find_all(["section", "dl"]):
+    for tag in main.find_all(["section", "dl", "p"]):
+        if tag.name == "p":
+            if labeled_paragraph(tag):
+                content = body(tag)
+                yield tag["id"], "section", content.split(". ", 1)[0], None, content
+            continue
+        if option_list(tag):
+            for term in tag.find_all("dt", id=True, recursive=False):
+                yield (term["id"], "section", normalized(term.get_text()), None,
+                       body(term.find_next_sibling("dd")))
+            continue
         if tag.name == "section":
             heading = tag.find(HEADINGS, recursive=False)
             if heading and tag.get("id"):
