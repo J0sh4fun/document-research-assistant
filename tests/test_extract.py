@@ -30,6 +30,15 @@ class ExtractTest(unittest.TestCase):
         self.assertEqual(method["signature"], "Path.example(x)\nPath.example()")
         self.assertTrue(method["url"].endswith("/pathlib.html#pathlib.Path.example"))
 
+    def test_option_and_labeled_paragraph_have_their_own_sources(self):
+        children = ('<p id="flags">Flags for this command.</p>'
+                    '<dl class="std option"><dt id="sort">--sort</dt>'
+                    '<dd><p>Sort the keys.</p></dd></dl>')
+        guide, _, _, flags, option = self.records(HTML.replace("</section>", children + "</section>"))
+        self.assertEqual(guide["content"], "Guide text.")
+        self.assertEqual((flags["anchor"], flags["content"]), ("flags", "Flags for this command."))
+        self.assertEqual((option["anchor"], option["content"]), ("sort", "Sort the keys."))
+
     def test_duplicate_anchor(self):
         with self.assertRaisesRegex(ValueError, "duplicate anchor"):
             self.records(HTML.replace("</main>", '<i id="pathlib.Path"></i></main>'))
