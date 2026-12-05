@@ -9,6 +9,38 @@ from unittest.mock import patch
 @unittest.skipUnless(all(importlib.util.find_spec(pkg) for pkg in ("faiss", "sentence_transformers")),
                      "requires retrieval dependencies")
 class ReloadTest(unittest.TestCase):
+    def test_expanded_ranking_reserves_distinct_requirements_before_dense_fill(self):
+        from rag_project.retrieval import select_aspect_hits
+
+        a, b, c = [({"id": x, "url": f"page#{x}"}, 0.8) for x in "abc"]
+        duplicate_a = (dict(a[0], id="another-part"), 0.99)
+        self.assertEqual(select_aspect_hits([c, duplicate_a], [[a], [duplicate_a], [b]]), [a, b, c])
+
+    def test_session_reuses_encoder_and_hybrid_index_for_each_question(self):
+        import numpy as np
+        from rag_project.retrieval import BM25Index, RetrievalSession
+
+        class Index:
+            d = 2
+
+            def search(self, query, limit):
+                return np.array([[0.9]]), np.array([[0]])
+
+        rows = [dict(id="copy2", module="shutil", name="shutil.copy2",
+                     signature="copy2(src, dst)", source_text="Copy file metadata.")]
+        data = ({"model": "fixture", "revision": "one"}, rows, Index())
+        with patch("rag_project.retrieval.load_index", return_value=data) as load, \
+                patch("rag_project.retrieval.load_encoder") as encoder, \
+                patch("rag_project.retrieval.BM25Index", wraps=BM25Index) as bm25, \
+                patch("rag_project.retrieval.encode", return_value=np.array([[1, 0]])) as encode:
+            session = RetrievalSession(Path("index"), "hybrid")
+            session.rank("copy2")
+            session.rank("shutil.copy2")
+        load.assert_called_once()
+        encoder.assert_called_once()
+        bm25.assert_called_once()
+        self.assertEqual(encode.call_count, 2)
+
     def test_rrf_counts_both_ranks_and_keeps_distinct_chunks_at_one_anchor(self):
         from rag_project.retrieval import RRF_K, fuse_rankings
 
