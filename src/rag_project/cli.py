@@ -33,6 +33,8 @@ def main():
     ask.add_argument("index", type=Path)
     ask.add_argument("question")
     ask.add_argument("--language", choices=("vi", "en"), help="Override the answer language")
+    ask.add_argument("--strict-evidence", action="store_true",
+                     help="Require verified evidence for every requested part")
     search.add_argument("--rank-of", metavar="NAME", help="Report the first matching API in the selected ranking")
     for command in (search, ask):
         command.add_argument("--retriever", choices=("dense", "hybrid"), default="dense",
@@ -75,38 +77,26 @@ def main():
             parser.error("Supply a non-empty question")
         if args.rerank and args.retriever == "hybrid":
             parser.error("--rerank requires --retriever dense")
-        from .retrieval import CANDIDATE_LIMIT, CONTEXT_LIMIT, HYBRID_LIMIT, rank_hybrid, rerank
+        from .retrieval import CONTEXT_LIMIT, RetrievalSession
 
         rank_of = getattr(args, "rank_of", None)
-        if args.retriever == "hybrid":
-            ranking = rank_hybrid(args.index, args.question)
-            hits = ranking.fused
-            if args.show_ranks:
-                print_rank_trace("dense", ranking.dense)
-                print_rank_trace("bm25", ranking.bm25)
-                label = "rrf" if ranking.bm25 else "dense fallback"
-                print_rank_trace(label, hits)
-        elif args.rerank:
-            candidates = search_index(args.index, args.question, limit=CANDIDATE_LIMIT)
-            hits = rerank(args.question, candidates, limit=CANDIDATE_LIMIT)
-            if args.show_ranks:
-                print_rank_trace("dense", candidates)
-                print_rank_trace("reranked", hits)
-        else:
-            limit = HYBRID_LIMIT if args.show_ranks else CONTEXT_LIMIT
-            hits = search_index(args.index, args.question, full=bool(rank_of), limit=limit)
-            if args.show_ranks:
-                print_rank_trace("dense", hits if rank_of else hits[:HYBRID_LIMIT])
+        session = RetrievalSession(args.index, args.retriever, reranked=args.rerank)
+        hits, trace = session.rank(args.question, full=bool(rank_of), trace=args.show_ranks)
+        if args.show_ranks:
+            for label, rows in trace.items():
+                print_rank_trace(label, rows)
 
         if args.command == "ask":
             from .answer import CitationError, OllamaError, respond
 
             try:
-                result = respond(args.question, hits[:CONTEXT_LIMIT], args.language)
+                result = respond(args.question, hits[:CONTEXT_LIMIT], args.language, strict_evidence=args.strict_evidence)
             except (OllamaError, CitationError) as exc:
                 citation = isinstance(exc, CitationError)
-                print(json.dumps({"error": "citation_error" if citation else "ollama_error",
-                                  "detail": str(exc)}), file=sys.stderr)
+                error = {"error": "citation_error" if citation else "ollama_error", "detail": str(exc)}
+                if isinstance(exc, OllamaError) and exc.step:
+                    error["step"] = exc.step
+                print(json.dumps(error), file=sys.stderr)
                 raise SystemExit(4 if citation else 3) from exc
             utf8_output = (sys.stdout.encoding or "").lower() in {"utf-8", "utf8"}
             print(json.dumps(result, ensure_ascii=not utf8_output))
