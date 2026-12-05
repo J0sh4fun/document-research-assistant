@@ -6,6 +6,20 @@ CLI hỏi lại trực tiếp khi còn thiếu lựa chọn giữa tệp tạm v
 
 ## Tái lập trong PowerShell
 
+CLI và chương trình đánh giá dùng chung `rag_project.ask.ask`. Tiến trình API có thể tạo một phiên khi khởi động rồi truyền cùng phiên vào mỗi lần hỏi. E5 mã hóa câu hỏi gốc đã bỏ khoảng trắng ở hai đầu với tiền tố `query: `. Mặc định FAISS lấy ba đoạn đầu theo dense. Bước trả lời nhận câu hỏi gốc, nhận diện ngôn ngữ hoặc dùng `language` do người gọi chỉ định, rồi xử lý bằng chứng trong ba đoạn đó.
+
+```python
+from pathlib import Path
+from rag_project.ask import ask
+from rag_project.retrieval import RetrievalSession
+
+session = RetrievalSession(Path("data/python-docs/indexes/week1-audit"))
+reply = ask(session, "Làm sao lấy thư mục hiện tại?")
+english_reply = ask(session, "Làm sao lấy thư mục hiện tại?", language="en")
+```
+
+Đặt các biến môi trường trước khi khởi động tiến trình để đổi cấu hình Ollama. `OLLAMA_URL` là URL gốc (mặc định `http://127.0.0.1:11434`), `OLLAMA_MODEL` mặc định là `qwen2.5:3b`, và `OLLAMA_TIMEOUT` là thời gian chờ mỗi yêu cầu tính bằng giây (mặc định 180). Lệnh làm nóng model khi đánh giá và các lượt sinh dùng chung cấu hình này.
+
 ```powershell
 $env:PYTHONUTF8 = '1'
 $index = 'data/python-docs/indexes/week1-audit'

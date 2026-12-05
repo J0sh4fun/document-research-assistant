@@ -1,6 +1,7 @@
 """Generate bilingual answers from retrieved English Python Docs passages."""
 from http.client import HTTPException
 import json
+import os
 import re
 from typing import Literal
 import unicodedata
@@ -14,10 +15,10 @@ from .python_docs.snapshot import MODULES
 
 
 MODULE_FUNCTION = re.compile(r"\b(?:which ([a-z_]\w*) function|trong ([a-z_]\w*) dùng hàm nào)\b", re.I)
-OLLAMA_URL = "http://127.0.0.1:11434"
-OLLAMA_MODEL = "qwen2.5:3b"
+OLLAMA_URL = os.environ.get("OLLAMA_URL", "http://127.0.0.1:11434").rstrip("/")
+OLLAMA_MODEL = os.environ.get("OLLAMA_MODEL", "qwen2.5:3b")
 OLLAMA_OPTIONS = {"temperature": 0, "seed": 42, "num_ctx": 8192, "num_predict": 768}
-OLLAMA_TIMEOUT = 180
+OLLAMA_TIMEOUT = float(os.environ.get("OLLAMA_TIMEOUT", "180"))
 STEP_TOKEN_LIMITS = {"plan": 256, "draft": 448, "verify": 192, "rewrite": 160}
 COMPOUND_REQUEST = re.compile(
     r"\b(?:compare|versus|respectively|so sánh|khác nhau|"

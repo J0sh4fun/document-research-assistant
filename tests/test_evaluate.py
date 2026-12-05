@@ -29,12 +29,10 @@ def run_case(key, lang, hits, status="answerable", group="pair", error=False):
                 grading={"evidence_any_of": OPTIONS, "required_points": ["Expected."]}
                 if status == "answerable" else {"scope_reason": "Missing corpus scope."})
 
-    def rank(_):
+    def ask(_, *, on_retrieved):
         if error:
             raise RuntimeError("retrieval failed")
-        return hits, {"dense": hits}
-
-    def answer(_, hits):
+        on_retrieved(hits[:3], {"dense": hits})
         if status != "answerable":
             return dict(status="insufficient_information", message="Missing.", claims=[])
         row = hits[0][0]
@@ -42,7 +40,7 @@ def run_case(key, lang, hits, status="answerable", group="pair", error=False):
                      quote="Exact evidence.", start=0, end=15, answer="Answer.")
         return dict(status="answered", message="", claims=[claim])
 
-    return evaluate_case(case, rank, answer, 3)
+    return evaluate_case(case, ask)
 
 
 class EvaluationTest(unittest.TestCase):
