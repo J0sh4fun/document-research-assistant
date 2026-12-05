@@ -63,6 +63,29 @@ $env:PYTHONUTF8 = "1"
 
 Xem [báo cáo tuần 1](docs/python-docs-week-1.md) để đối chiếu nguồn, số liệu và giới hạn của lần kiểm tra.
 
+### Hỏi đáp Python Docs
+
+Mở Ollama với mô hình `qwen2.5:3b` đã tải. Chạy `ask` với cùng chỉ mục và câu hỏi như `search`. Cờ `--offline` dùng bản E5 trong cache. Quá trình sinh câu trả lời gọi Ollama cục bộ ở `127.0.0.1:11434`.
+
+```powershell
+$env:PYTHONUTF8 = "1"
+$index = "data/python-docs/indexes/week1-audit"
+.\.venv\Scripts\rag-project ask $index "Làm sao lấy thư mục làm việc hiện tại dưới dạng đối tượng Path?" --offline
+.\.venv\Scripts\rag-project ask $index "pathlib.Path.cwd" --language en --offline
+```
+
+`ask` tự chọn tiếng Việt hoặc tiếng Anh theo câu hỏi. Đầu vào chỉ có tên API mặc định dùng tiếng Việt. `--language vi|en` ghi đè lựa chọn đó. Khi thành công, stdout chứa một đối tượng JSON, mã thoát bằng 0.
+
+| `status` | Cách đọc kết quả |
+|---|---|
+| `answered` | Mỗi phần tử của `claims` chứa một ý trả lời và bằng chứng gồm `source_id`, `chunk_id`, `evidence_id`, lời trích tiếng Anh và URL có anchor. `start` và `end` là chỉ số ký tự để lấy lại lời trích từ `source_text` của đoạn. |
+| `needs_clarification` | `message` chứa câu hỏi làm rõ, `claims` rỗng. |
+| `insufficient_information` | Ba đoạn truy xuất chưa đủ căn cứ để trả lời, `claims` rỗng. |
+
+Chương trình đánh giá cần kiểm tra mã thoát trước khi đọc `status`. Lỗi dịch vụ hoặc phản hồi sai cấu trúc có mã 3 (`ollama_error`). ID bằng chứng nằm ngoài các câu nguồn đã gửi hoặc nguồn thiếu anchor có mã 4 (`citation_error`). Hai loại lỗi này ghi JSON vào stderr. Python lấy lời trích từ đoạn nguồn theo ID. Các ý do Ollama viết được kiểm tra mức độ liên quan và căn cứ trước khi xuất. Dùng `search` để kiểm tra các đoạn tiếng Anh theo thứ hạng. [Lệnh và kết quả chạy thật trên dev](docs/python-docs-ask.md)
+
+`ask` lấy tối đa 50 ứng viên E5, ưu tiên định nghĩa khớp với thao tác và kiểu kết quả được hỏi, rồi giữ ba đoạn đầu có URL và anchor khác nhau. `search --rerank` hiển thị ba đoạn này cùng điểm E5 gốc. Chạy `python evaluation/evaluate_retrieval.py $index` để so sánh độ phủ nguồn trên dev trước và sau khi xếp hạng lại. Dùng `HF_HUB_OFFLINE=1` trong môi trường của tiến trình khi chạy đánh giá hoàn toàn ngoại tuyến.
+
 ## Đánh giá
 
 Bộ thử phát triển có 6 câu có đáp án, 2 câu ngoài phạm vi và 2 câu mơ hồ. Trong lượt chạy đã ghi nhận, cả 6 câu có đáp án đều tìm đúng đoạn ở hạng đầu và dẫn đúng trang. Sau khi bổ sung hai quy tắc hỏi lại về bậc đào tạo và phạm vi tín chỉ, kết quả tăng từ **8/10 lên 10/10 trên cùng bộ câu hỏi**. Những chủ đề hoặc cách diễn đạt khác cần được đánh giá riêng. [Bảng kết quả từng câu](docs/evaluation-report.md)
