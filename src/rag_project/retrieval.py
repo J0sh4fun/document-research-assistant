@@ -1,7 +1,10 @@
-"""Persist normalized E5 passages in FAISS insertion order."""
+"""Search a shared Python Docs corpus with E5/FAISS and optional BM25."""
+from collections import Counter
+from dataclasses import dataclass
 from functools import lru_cache
 from hashlib import file_digest
 import json
+from math import log1p
 import re
 import shutil
 from uuid import uuid4
@@ -17,6 +20,21 @@ from .python_docs.extract import extract
 
 CANDIDATE_LIMIT = 50
 CONTEXT_LIMIT = 3
+HYBRID_LIMIT = 30
+RRF_K = 60
+BM25_K1 = 1.5
+BM25_B = 0.75
+WORD = re.compile(r"\w+(?:\.\w+)*")
+
+Hit = tuple[dict, float]
+
+
+@dataclass
+class HybridRanking:
+    dense: list[Hit]
+    bm25: list[Hit]
+    fused: list[Hit]
+
 
 @lru_cache(maxsize=1)
 def load_encoder(name, revision):
@@ -87,17 +105,87 @@ def build_index(manifest, output):
 
 
 def search_index(directory, question, full=False, *, limit=CONTEXT_LIMIT):
+    return dense_rank(load_index(directory), question, limit, full=full)
+
+
+def dense_rank(index_data, question, limit, *, full=False):
     if not question.strip():
         raise ValueError("Supply a non-empty question")
     if limit < 1:
         raise ValueError("Candidate limit must be positive")
-    meta, rows, index = load_index(directory)
+    meta, rows, index = index_data
     model = load_encoder(meta["model"], meta["revision"])
     query = encode(model, ["query: " + question.strip()])
     if query.shape[1] != index.d:
         raise ValueError("Query dimension differs from the index")
     scores, positions = index.search(query, len(rows) if full else min(limit, len(rows)))
     return [(rows[pos], float(score)) for pos, score in zip(positions[0], scores[0])]
+
+
+def lexical_tokens(text):
+    """Keep lowercase words, dotted identifiers and their individual components."""
+    for word in WORD.findall(text.casefold()):
+        yield word
+        if "." in word:
+            yield from word.split(".")
+
+
+def bm25_rank(rows, question, limit=HYBRID_LIMIT):
+    terms = set(lexical_tokens(question))
+    if not terms or not rows:
+        return []
+    counts = []
+    lengths = []
+    frequency = Counter()
+    fields = ("module", "name", "signature", "source_text")
+    # Build the query-term postings and measure lengths over the same indexed chunks.
+    for row in rows:
+        text = " ".join(row[field] or "" for field in fields)
+        words = list(lexical_tokens(text))
+        lengths.append(len(words))
+        matching = Counter(word for word in words if word in terms)
+        counts.append(matching)
+        frequency.update(matching.keys())
+    if not frequency:
+        return []
+    average_length = sum(lengths) / len(rows)
+    weights = {term: log1p((len(rows) - df + 0.5) / (df + 0.5)) for term, df in frequency.items()}
+    scores = []
+    for row, length, matching in zip(rows, lengths, counts):
+        if matching:
+            norm = BM25_K1 * (1 - BM25_B + BM25_B * length / average_length)
+            score = sum(weights[term] * count * (BM25_K1 + 1) / (count + norm)
+                        for term, count in matching.items())
+            scores.append((row, score))
+    return sorted(scores, key=lambda hit: hit[1], reverse=True)[:limit]
+
+
+def fuse_rankings(dense, bm25):
+    """Add reciprocal-rank contributions by chunk ID. Ties favor dense order."""
+    if not bm25:
+        return list(dense[:HYBRID_LIMIT])
+    scores = Counter()
+    rows = {}
+    for branch in (dense, bm25):
+        seen = set()
+        for rank, (row, _) in enumerate(branch[:HYBRID_LIMIT], 1):
+            key = row["id"]
+            if key in seen:
+                continue
+            seen.add(key)
+            scores[key] += 1 / (RRF_K + rank)
+            rows.setdefault(key, row)
+    return [(rows[key], score) for key, score in scores.most_common()]
+
+
+def rank_hybrid(directory, question):
+    data = load_index(directory)
+    _, rows, _ = data
+    if len({row["id"] for row in rows}) != len(rows):
+        raise ValueError("Hybrid retrieval requires unique chunk IDs")
+    dense = dense_rank(data, question, HYBRID_LIMIT)
+    bm25 = bm25_rank(rows, question)
+    return HybridRanking(dense=dense, bm25=bm25, fused=fuse_rankings(dense, bm25))
 
 
 def rerank(question, candidates, limit=CONTEXT_LIMIT):

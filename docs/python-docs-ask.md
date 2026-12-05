@@ -62,6 +62,8 @@ Kết quả trên là kiểm tra các ca hồi quy đã chọn trong dev. Bộ k
 
 ## Xếp hạng lại 50 ứng viên
 
+Các kết quả phần này dùng `--rerank`. Cờ này bật xếp hạng theo định nghĩa API trên dense. So sánh dense mặc định với hybrid được ghi ở [thí nghiệm A/B](python-docs-hybrid.md).
+
 Trên chỉ mục tuần 1, `ask` lấy 50 ứng viên theo E5 rồi ưu tiên các định nghĩa API khớp thao tác, đối tượng và kiểu kết quả trong câu hỏi. Với yêu cầu tạo thư mục tạm thông thường, mục mô tả API dùng được với context manager được ưu tiên. Các ứng viên cùng URL và anchor dùng chung một vị trí, sau đó ba đoạn đầu được chuyển sang luồng trả lời. Với câu chỉ hỏi cách lấy thư mục hiện tại dưới dạng `Path` hoặc cách tạo thư mục tạm, CLI có thể dùng trực tiếp tên API trong metadata khi câu định nghĩa chứng minh thao tác.
 
 ```powershell
@@ -76,7 +78,7 @@ $questions = @(
 )
 foreach ($question in $questions) {
     .\.venv\Scripts\rag-project.exe search $index $question --offline --rerank
-    .\.venv\Scripts\rag-project.exe ask $index $question --offline
+    .\.venv\Scripts\rag-project.exe ask $index $question --offline --rerank
 }
 ```
 
