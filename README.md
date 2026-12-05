@@ -84,7 +84,9 @@ $index = "data/python-docs/indexes/week1-audit"
 
 Chương trình đánh giá cần kiểm tra mã thoát trước khi đọc `status`. Lỗi dịch vụ hoặc phản hồi sai cấu trúc có mã 3 (`ollama_error`). ID bằng chứng nằm ngoài các câu nguồn đã gửi hoặc nguồn thiếu anchor có mã 4 (`citation_error`). Hai loại lỗi này ghi JSON vào stderr. Python lấy lời trích từ đoạn nguồn theo ID. Các ý do Ollama viết được kiểm tra mức độ liên quan và căn cứ trước khi xuất. Dùng `search` để kiểm tra các đoạn tiếng Anh theo thứ hạng. [Lệnh và kết quả chạy thật trên dev](docs/python-docs-ask.md)
 
-`ask` lấy tối đa 50 ứng viên E5, ưu tiên định nghĩa khớp với thao tác và kiểu kết quả được hỏi, rồi giữ ba đoạn đầu có URL và anchor khác nhau. `search --rerank` hiển thị ba đoạn này cùng điểm E5 gốc. Chạy `python evaluation/evaluate_retrieval.py $index` để so sánh độ phủ nguồn trên dev trước và sau khi xếp hạng lại. Dùng `HF_HUB_OFFLINE=1` trong môi trường của tiến trình khi chạy đánh giá hoàn toàn ngoại tuyến.
+`search` và `ask` mặc định dùng `--retriever dense` với thứ hạng E5 + FAISS của tuần 1. Dùng `--retriever hybrid` để hợp nhất 30 ứng viên dense và tối đa 30 ứng viên BM25 bằng RRF, rồi lấy ba đoạn đầu. Khi BM25 không có kết quả, hybrid dùng thứ hạng dense. Cờ `--show-ranks` ghi ID đoạn, hạng và điểm của từng nhánh vào stderr. [Tham số và kết quả A/B](docs/python-docs-hybrid.md)
+
+`--rerank` là tùy chọn riêng của dense trên cả hai lệnh. Nó xếp hạng lại tối đa 50 ứng viên theo định nghĩa API rồi giữ ba đoạn có URL và anchor khác nhau. Chạy `python evaluation/evaluate_retrieval.py $index` để so sánh độ phủ nguồn trên dev của dense và biến thể `--rerank`. Dùng `HF_HUB_OFFLINE=1` trong môi trường của tiến trình khi chạy đánh giá hoàn toàn ngoại tuyến.
 
 ## Đánh giá
 

@@ -9,6 +9,46 @@ from unittest.mock import patch
 @unittest.skipUnless(all(importlib.util.find_spec(pkg) for pkg in ("faiss", "sentence_transformers")),
                      "requires retrieval dependencies")
 class ReloadTest(unittest.TestCase):
+    def test_rrf_counts_both_ranks_and_keeps_distinct_chunks_at_one_anchor(self):
+        from rag_project.retrieval import RRF_K, fuse_rankings
+
+        a = dict(id="a", url="shutil.html#shutil.copy2")
+        b = dict(id="b", url=a["url"])
+        c = dict(id="c", url="os.html#os.utime")
+        fused = fuse_rankings([(b, 0.92), (a, 0.81)], [(dict(a), 14.0), (c, 12.0)])
+        self.assertEqual([row["id"] for row, _ in fused], ["a", "b", "c"])
+        self.assertAlmostEqual(fused[0][1], 1 / (RRF_K + 2) + 1 / (RRF_K + 1))
+
+    def test_bm25_finds_an_api_name_and_vietnamese_without_matches_uses_dense(self):
+        from rag_project.retrieval import bm25_rank, lexical_tokens, rank_hybrid
+
+        rows = [
+            dict(id="copyfile", module="shutil", name="shutil.copyfile",
+                 signature="copyfile(src, dst)", source_text="Copy the contents of a file."),
+            dict(id="copy2", module="shutil", name="shutil.copy2",
+                 signature="copy2(src, dst)", source_text="Copy and preserve file metadata."),
+            dict(id="pathcopy", module="pathlib", name="pathlib.Path.copy",
+                 signature=None, source_text="Copy a file or directory."),
+        ]
+        self.assertEqual(list(lexical_tokens("shutil.copy2()")), ["shutil.copy2", "shutil", "copy2"])
+        self.assertEqual(bm25_rank(rows, "shutil.copy2")[0][0]["id"], "copy2")
+        self.assertEqual(bm25_rank(rows, "copy2")[0][0]["id"], "copy2")
+        dense = [(rows[0], 0.87), (rows[2], 0.81), (rows[1], 0.8)]
+        with patch("rag_project.retrieval.load_index", return_value=({}, rows, object())), \
+                patch("rag_project.retrieval.dense_rank", return_value=dense):
+            ranking = rank_hybrid(Path("index"), "Làm sao chép tệp và giữ thời điểm sửa đổi?")
+        self.assertEqual(ranking.bm25, [])
+        self.assertEqual(ranking.fused, dense)
+
+    def test_rrf_uses_only_thirty_hits_per_branch(self):
+        from rag_project.retrieval import HYBRID_LIMIT, fuse_rankings
+
+        dense = [({"id": f"d{i}"}, 1) for i in range(HYBRID_LIMIT + 1)]
+        bm25 = [({"id": f"b{i}"}, 1) for i in range(HYBRID_LIMIT + 1)]
+        ranking = fuse_rankings(dense, bm25)
+        self.assertEqual({row["id"] for row, _ in ranking},
+                         {row["id"] for row, _ in dense[:-1] + bm25[:-1]})
+
     def test_answer_rerank_promotes_matching_definition_and_groups_anchors(self):
         from rag_project.retrieval import CANDIDATE_LIMIT, retrieve_for_answer
 

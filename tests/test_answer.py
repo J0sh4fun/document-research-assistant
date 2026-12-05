@@ -170,7 +170,7 @@ class AnswerTest(unittest.TestCase):
     @unittest.skipUnless(find_spec("faiss") and find_spec("sentence_transformers"), "requires retrieval dependencies")
     def test_cli_errors_are_distinct_from_abstention(self):
         argv = ["rag-project", "ask", "unused-index", "How do I use this?"]
-        with patch.object(sys, "argv", argv), patch("rag_project.retrieval.retrieve_for_answer", return_value=HITS):
+        with patch.object(sys, "argv", argv), patch("rag_project.retrieval.search_index", return_value=HITS):
             for failure, code, label in [(OllamaError("connection refused"), 3, "ollama_error"),
                                          (CitationError("unknown source"), 4, "citation_error")]:
                 with patch("rag_project.answer.generate", side_effect=failure), redirect_stderr(StringIO()) as err:
@@ -181,3 +181,20 @@ class AnswerTest(unittest.TestCase):
             with patch("rag_project.answer.generate", return_value=chosen()), redirect_stdout(StringIO()) as out:
                 main()
             self.assertEqual(json.loads(out.getvalue())["status"], "insufficient_information")
+
+    @unittest.skipUnless(find_spec("faiss") and find_spec("sentence_transformers"), "requires retrieval dependencies")
+    def test_cli_hybrid_sends_three_passages_and_keeps_json_stdout(self):
+        from rag_project.retrieval import HybridRanking
+
+        hits = [(dict(HITS[0][0], id=f"chunk-{i}"), 1 / i) for i in range(1, 5)]
+        ranking = HybridRanking(dense=hits, bm25=hits[::-1], fused=hits)
+        argv = ["rag-project", "ask", "unused-index", "os.getcwd", "--retriever", "hybrid", "--show-ranks"]
+        with patch.object(sys, "argv", argv), \
+                patch("rag_project.retrieval.rank_hybrid", return_value=ranking), \
+                patch("rag_project.answer.respond", return_value={"status": "answered"}) as answer, \
+                redirect_stdout(StringIO()) as out, redirect_stderr(StringIO()) as err:
+            main()
+        self.assertEqual(answer.call_args.args[1], hits[:3])
+        self.assertEqual(json.loads(out.getvalue()), {"status": "answered"})
+        self.assertIn("bm25: 4 passages", err.getvalue())
+        self.assertIn("rrf: 4 passages", err.getvalue())
