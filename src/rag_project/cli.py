@@ -13,6 +13,11 @@ def print_rank_trace(label, hits):
         print(f"  {rank:2}. {score:.6f}  {row['id']}", file=sys.stderr)
 
 
+def print_rankings(hits, rankings):
+    for label, rows in rankings.items():
+        print_rank_trace(label, rows)
+
+
 def main():
     parser = argparse.ArgumentParser(prog="rag-project")
     commands = parser.add_subparsers(dest="command", required=True)
@@ -66,7 +71,7 @@ def main():
         if args.offline:
             import os
             os.environ["HF_HUB_OFFLINE"] = "1"
-        from .retrieval import build_index, search_index
+        from .retrieval import build_index
 
         if args.command == "build-index":
             meta = build_index(args.manifest, args.output)
@@ -79,18 +84,15 @@ def main():
             parser.error("--rerank requires --retriever dense")
         from .retrieval import CONTEXT_LIMIT, RetrievalSession
 
-        rank_of = getattr(args, "rank_of", None)
         session = RetrievalSession(args.index, args.retriever, reranked=args.rerank)
-        hits, trace = session.rank(args.question, full=bool(rank_of), trace=args.show_ranks)
-        if args.show_ranks:
-            for label, rows in trace.items():
-                print_rank_trace(label, rows)
 
         if args.command == "ask":
-            from .answer import CitationError, OllamaError, respond
+            from .answer import CitationError, OllamaError
+            from .ask import ask as ask_question
 
             try:
-                result = respond(args.question, hits[:CONTEXT_LIMIT], args.language, strict_evidence=args.strict_evidence)
+                result = ask_question(session, args.question, args.language, strict_evidence=args.strict_evidence,
+                                      trace=args.show_ranks, on_retrieved=print_rankings if args.show_ranks else None)
             except (OllamaError, CitationError) as exc:
                 citation = isinstance(exc, CitationError)
                 error = {"error": "citation_error" if citation else "ollama_error", "detail": str(exc)}
@@ -101,6 +103,10 @@ def main():
             utf8_output = (sys.stdout.encoding or "").lower() in {"utf-8", "utf8"}
             print(json.dumps(result, ensure_ascii=not utf8_output))
         else:
+            rank_of = args.rank_of
+            hits, trace = session.rank(args.question, full=bool(rank_of), trace=args.show_ranks)
+            if args.show_ranks:
+                print_rankings(hits, trace)
             for rank, (row, score) in enumerate(hits[:CONTEXT_LIMIT], 1):
                 print(f"{rank}. {score:.6f}  {row['name']}  (part {row['part']})")
                 print(row["source_text"])

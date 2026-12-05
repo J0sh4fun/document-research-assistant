@@ -86,7 +86,7 @@ def ranked_rows(hits, include_text=False):
     ]
 
 
-def evaluate_case(case, rank, respond, context_limit):
+def evaluate_case(case, ask):
     started = perf_counter()
     stage = "retrieval"
     hits = []
@@ -95,14 +95,17 @@ def evaluate_case(case, rank, respond, context_limit):
     error = None
     checks = None
     elapsed = dict(retrieval=None, answer=None, verification=None)
-    try:
-        before = perf_counter()
-        ranked, trace = rank(case["question"])
-        hits = ranked[:context_limit]
-        elapsed[stage] = perf_counter() - before
+
+    def retrieved(context, rankings):
+        nonlocal hits, trace, stage, before
+        hits, trace = context, rankings
+        elapsed["retrieval"] = perf_counter() - before
         stage = "answer"
         before = perf_counter()
-        answer = respond(case["question"], hits)
+
+    try:
+        before = perf_counter()
+        answer = ask(case["question"], on_retrieved=retrieved)
         elapsed[stage] = perf_counter() - before
         stage = "verification"
         before = perf_counter()
@@ -241,7 +244,8 @@ def main():
     review_ids = {case["id"]: f"Q{rank:03d}" for rank, case in enumerate(review_order, 1)}
 
     start = perf_counter()
-    from rag_project.answer import respond, warm_answer_model
+    from rag_project.answer import warm_answer_model
+    from rag_project.ask import ask
     from rag_project.retrieval import (BM25_B, BM25_K1, CANDIDATE_LIMIT, CONTEXT_LIMIT, HYBRID_LIMIT,
                                        RRF_K, RetrievalSession, encode)
 
@@ -249,7 +253,7 @@ def main():
     encode(session.encoder, ["query: warmup"])
     retrieval_ready = perf_counter()
     answer_model = warm_answer_model()
-    answer = partial(respond, strict_evidence=args.strict_evidence)
+    ask_question = partial(ask, session, strict_evidence=args.strict_evidence)
     answer_ready = perf_counter()
     startup = dict(encoder_and_index=retrieval_ready - start, answer_model=answer_ready - retrieval_ready,
                    total=answer_ready - start)
@@ -265,7 +269,7 @@ def main():
     records = []
     with (args.output / "results.jsonl").open("w", encoding="utf-8", newline="\n") as stream:
         for number, case in enumerate(cases, 1):
-            record = evaluate_case(case, session.rank, answer, CONTEXT_LIMIT)
+            record = evaluate_case(case, ask_question)
             record["review_id"] = review_ids[case["id"]]
             records.append(record)
             stream.write(json.dumps(record, ensure_ascii=False) + "\n")
